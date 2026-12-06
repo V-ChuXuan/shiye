@@ -139,10 +139,10 @@ try {
   checks.push('single-source reading room and catalogue omit redundant source selectors');
 
   const metadata = JSON.parse(await readFile('package.json', 'utf8')), lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
-  assert.equal(metadata.version, '0.1.1'); assert.equal(lock.version, metadata.version); assert.equal(lock.packages[''].version, metadata.version);
+  assert.match(metadata.version, /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/); assert.equal(lock.version, metadata.version); assert.equal(lock.packages[''].version, metadata.version);
   assert.equal((await (await fetch(`${origin}/api/about`)).json()).version, metadata.version);
   await page.getByRole('button', { name: '关于', exact: true }).click(); await page.getByText(`版本 ${metadata.version}`, { exact: true }).waitFor();
-  checks.push('package, lock, API and About expose the same 0.1.1 version');
+  checks.push(`package, lock, API and About expose the same ${metadata.version} version`);
   assert.equal(sourceRequests, 0); assert.deepEqual(errors, []);
   assert.ok(external.every(host => host === 'me.kis.v2.scr.kaspersky-labs.com'), external.join(','));
   await writeFile(join(evidence, 'library-search-result.json'), JSON.stringify({ passed: true, checks, sourceRequests, libraryRequests }, null, 2));
