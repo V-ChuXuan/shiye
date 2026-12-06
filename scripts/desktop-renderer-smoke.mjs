@@ -12,7 +12,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'); process.chd
 const evidence = resolve('data/library-polish-verification'); await mkdir(evidence, { recursive: true });
 const packaged = JSON.parse(await readFile('data/desktop-verification/package-result.json', 'utf8'));
 assert.equal(packaged.passed, true); assert.ok(existsSync(packaged.executable));
-assert.equal(JSON.parse(await readFile('package.json', 'utf8')).version, '0.1.1');
+const { version } = JSON.parse(await readFile('package.json', 'utf8'));
+assert.match(version, /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/);
 const fixture = await mkdtemp(join(evidence, 'renderer-')), library = join(fixture, '文库 中文 空格');
 const image = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const imagePath = join(library, 'pictures/fixture/image.gif'), lockPath = join(library, 'data/.shiye-service.lock');
@@ -45,8 +46,8 @@ try {
   await page.getByRole('heading', { name: '公众号', exact: true }).waitFor();
   const origin = new URL(page.url()).origin, target = `${origin}/#reader?id=${article.id}`;
   const get = async path => { const response = await fetch(`${origin}/api/${path}`); assert.ok(response.ok, path); return response.json(); };
-  assert.equal((await get('about')).version, '0.1.1');
-  assert.equal(await application.evaluate(({ app }) => app.getVersion()), '0.1.1');
+  assert.equal((await get('about')).version, version);
+  assert.equal(await application.evaluate(({ app }) => app.getVersion()), version);
   assert.equal((await fetch(`${origin}/api/reading-positions/${article.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ mode: 'body', top: 321 }) })).status, 200);
   await page.evaluate(id => { location.hash = `reader?id=${id}`; }, article.id);
@@ -122,12 +123,12 @@ try {
   assert.equal(serviceExit?.code, 0); assert.equal(serviceExit.signal, null);
   assert.equal(shutdown.some(event => event.event === 'child-kill'), false, 'Explicit exit must finish the owned service without the kill fallback.');
   await assert.rejects(fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(1000) }));
-  const report = { passed: true, version: '0.1.1', fixture, executable: packaged.executable, before, after, recoveredReader,
+  const report = { passed: true, version, fixture, executable: packaged.executable, before, after, recoveredReader,
     shutdown: { serviceExit, lockReleaseAfterAppCloseMs: Date.now() - closedAt, forcedKill: false },
     checks: ['actual renderer crash waits for native choice without reloading or restarting backend',
       'explicit reload preserves same window, local reader URL and saved scroll position with a new renderer process',
       'backend PID, paused jobs, lock bytes and local image remain unchanged', 'native exit stops owned service and releases its lock',
-      'API and Electron report version 0.1.1'] };
+      `API and Electron report version ${version}`] };
   await writeFile(join(evidence, 'desktop-renderer-result.json'), JSON.stringify(report, null, 2)); console.log(JSON.stringify(report));
 } catch (error) {
   const diagnostics = application && await application.evaluate(({ BrowserWindow }) => {
