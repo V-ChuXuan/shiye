@@ -14,6 +14,7 @@ const packaged = JSON.parse(await readFile('data/desktop-verification/package-re
 assert.equal(packaged.passed, true); assert.ok(existsSync(packaged.executable));
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 assert.match(version, /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/);
+assert.equal(packaged.version, version);
 const fixture = await mkdtemp(join(evidence, 'renderer-')), library = join(fixture, '文库 中文 空格');
 const image = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const imagePath = join(library, 'pictures/fixture/image.gif'), lockPath = join(library, 'data/.shiye-service.lock');

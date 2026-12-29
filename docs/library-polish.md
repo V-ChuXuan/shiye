@@ -7,7 +7,7 @@
 - Store.hasActiveJobs(accountId?, kind?)返回活动任务是否存在；nextQueuedJob()返回最早queued任务或undefined。
 - 阅读使用独立会话内标题和来源ID状态，Input/SelectControl沿用，无新接口或持久化key。
 - 主进程处理当前webContents的render-process-gone/unresponsive/responsive，同窗受控重载。
-- package/lock、`GET /api/about`与随包metadata版本一致为0.1.1。
+- 以根目录`package.json`的version为准，`package-lock.json`顶层及根包条目、`GET /api/about`、关于页与随包metadata的版本均须一致。
 
 ## 3. 契约
 标题trim后不分大小写字面包含，来源ID精确匹配，AND组合。阅读室及宽屏目录共享筛选，来源取完整文库，单来源省略来源控件。筛选不改变正文、视图或位置，也不影响文章目录选择/筛选；无匹配仍可清空，原本空库沿用空库状态。发现弹窗取当前model账号连接状态，已连接省略前置说明。
